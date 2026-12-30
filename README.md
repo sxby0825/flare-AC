@@ -57,8 +57,8 @@
 
 ```bash
 mkdir flare && cd flare
-curl -fsSLO https://raw.githubusercontent.com/xsby0825/flare-AC/main/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/xsby0825/flare-AC/main/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/sxby0825/flare-AC/refs/heads/main/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/sxby0825/flare-AC/refs/heads/main/.env.example -o .env
 vi .env                 # 设置 FLARE_PASS
 docker compose up -d
 ```
