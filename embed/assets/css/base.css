@@ -1,0 +1,179 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  /* The three colors of a theme. The page sets them in its style attribute;
+     these values apply when it does not. */
+  --color-background: #2d3436;
+  --color-primary: #effbff;
+  --color-accent: #ffa500;
+
+  /* Style tokens, documented in docs/theme-tokens.md. Stylesheets use these
+     names. The first three are the theme colors; the others derive from them,
+     so three colors make a complete theme. */
+  --flare-background: var(--color-background);
+  --flare-primary: var(--color-primary);
+  --flare-accent: var(--color-accent);
+  --flare-icon: var(--flare-primary);
+  --flare-muted: var(--flare-accent);
+  --flare-border: var(--flare-accent);
+  --flare-focus: var(--flare-accent);
+  --flare-inverse: var(--flare-background);
+  --flare-hover: rgba(0, 0, 0, 0.2);
+  --flare-radius: 4px;
+  --flare-font-family: Roboto, sans-serif;
+  /* A number that every text size of the navigation pages is multiplied by,
+     together with the heights that would otherwise clip the text. */
+  --flare-font-scale: 1;
+
+  --spacing-ui: 10px;
+  background-color: var(--flare-background);
+  transition: background-color 0.3s;
+  font-family: var(--flare-font-family);
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+div,
+p,
+a,
+span {
+  color: var(--flare-primary);
+}
+
+a {
+  text-decoration: none;
+}
+
+.clearfix::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+
+h1 {
+  font-weight: 700;
+  font-size: 4em;
+  display: inline-block;
+}
+
+.app-content-uppercase h2 a,
+.app-content-uppercase .plugin-container h2 {
+  text-transform: uppercase;
+}
+
+h2 a {
+  font-weight: 900;
+  font-size: calc(20px * var(--flare-font-scale));
+  margin-bottom: 16px;
+}
+
+.pageview {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: block;
+}
+
+#page-home {
+  display: block;
+
+  overflow: auto;
+  /* The text size of the body, scaled. Sizes in em inside the navigation
+     pages follow it; sizes in px and rem are multiplied where they are set.
+     The settings pages are outside this element and keep their sizes. */
+  font-size: calc(14px * var(--flare-font-scale));
+}
+
+.container {
+  padding: 25px 40px;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.pull-left {
+  float: left;
+}
+
+.pull-right {
+  float: right;
+}
+
+.no-select {
+  user-select: none;
+}
+
+#container-apps,
+#container-bookmarks {
+  margin: 2rem 0;
+}
+
+.plugin-container h2 {
+  font-weight: 900;
+  font-size: calc(20px * var(--flare-font-scale));
+  margin-bottom: 16px;
+}
+
+#page-home .footer-container {
+  /* position: absolute; */
+  text-align: center;
+  bottom: 10px;
+  right: 40px;
+  opacity: 0.6;
+}
+
+#page-home .footer-container:hover {
+  opacity: 1;
+}
+
+#page-home.pageview .container {
+  min-width: 360px;
+}
+
+@media (max-width: 1200px) {
+  #page-home.pageview .container {
+    width: 90%;
+  }
+}
+
+@media (max-width: 768px) {
+  #page-home.pageview .container {
+    width: 90%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 375px) {
+  #page-home.pageview .container {
+    width: 100%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 1201px) {
+  #page-home.pageview .container {
+    width: 90%;
+    padding: 50px 250px;
+  }
+}
+
+/* Small screens must shrink with the viewport, including enlarged text. */
+@media (max-width: 768px) {
+  #page-home.pageview .container {
+    min-width: 0;
+    width: 100%;
+    padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+  }
+  #page-home .footer-container { overflow-wrap: anywhere; }
+  #page-home h1 { font-size: calc(clamp(1.75rem, 8vw, 3rem) * var(--flare-font-scale)); overflow-wrap: anywhere; }
+}

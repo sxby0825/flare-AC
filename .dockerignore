@@ -1,0 +1,16 @@
+.git
+.github
+metrics-reports
+tests/clock/node_modules
+**/node_modules
+tmp
+.benchmark
+apps.yml
+bookmarks.yml
+config.yml
+.flare-*
+*.out
+*.test
+app
+data
+.env

@@ -1,0 +1,54 @@
+name: "Security Scan"
+
+# Run workflow each time code is pushed to your repository and on a schedule.
+# The scheduled workflow runs every at 00:00 on Sunday UTC time.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "internal/**"
+      - "pkg/**"
+      - "cmd/**"
+      - "*.go"
+      - "go.mod"
+      - "go.sum"
+      - "config/**"
+      - "build/**"
+      - "embed/**"
+      - "tools/**"
+      - ".github/workflows/scan.yml"
+  pull_request:
+    branches:
+      - main
+      - feat/editor-state
+      - feat/editor-list
+  schedule:
+    - cron: "0 0 * * 0"
+
+permissions:
+  security-events: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code into the Go module directory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Security Scan
+        uses: securego/gosec@5eb1d104ef85ff2c905c877eb600e8c1dee33a22 # v2.30.0
+        with:
+          args: "-no-fail -fmt sarif -out results.sarif ./..."
+
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif

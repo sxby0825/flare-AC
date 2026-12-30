@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="{{ .HTMLLang }}">
+<head><meta name="csrf-token" content="{{.CSRFToken}}">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flare · {{ T .Locale "transfer.title" }}</title>
+{{ if .DebugMode }}<link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/settings/sidebar.css"><link rel="stylesheet" href="/assets/css/settings/layout.css">{{ else }}<style type="text/css">{{.PageInlineStyle}}</style>{{ end }}{{ if .PageThemeRules }}<style type="text/css">{{.PageThemeRules}}</style>{{ end }}
+<style>
+body{--editor-back:var(--flare-background,#f5f7fb);--editor-fore:var(--flare-primary,#1c293d);--bg:var(--editor-back);--surface:color-mix(in srgb,var(--editor-fore) 6%,var(--editor-back));--text:var(--editor-fore);--muted:color-mix(in srgb,var(--editor-fore) 86%,var(--editor-back));--line:color-mix(in srgb,var(--editor-fore) 28%,var(--editor-back));--accent:var(--editor-fore);--danger:color-mix(in srgb,#e5484d 62%,var(--editor-fore));--soft:color-mix(in srgb,var(--editor-fore) 14%,var(--editor-back))}.transfer{color:var(--text);font-size:16px;line-height:1.5;min-width:0}.transfer input,.transfer select,.transfer button{max-width:100%;box-sizing:border-box}.transfer p{margin:0 0 10px}.transfer h3{font-size:18px;font-weight:700;margin:0 0 8px}.transfer a{color:var(--accent);text-decoration:underline}.transfer .page-title{font-size:23px;margin:0 0 10px}.transfer section{border-top:1px solid var(--line);padding:22px 0 6px;margin:16px 0 0}.transfer .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 20px;max-width:780px;margin:0 0 14px}.transfer .field label{display:block;margin:0 0 6px;font-weight:500}.transfer .field select,.transfer .field input{width:100%;min-height:44px}.transfer .field .hint{margin:6px 0 0}.transfer .checks{display:grid;gap:2px;margin:0 0 12px}.transfer .checks label{display:flex;align-items:center;gap:8px;min-height:36px}.transfer .pager label{display:inline-flex;align-items:center;gap:8px}.transfer input,.transfer select,.transfer button{font:inherit;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text)}.transfer input[type=checkbox]{accent-color:var(--text)}.transfer button{cursor:pointer}.transfer button:disabled{opacity:.45;cursor:default}.transfer .primary{background:var(--text);color:var(--bg);border-color:var(--text)}.transfer .hint{color:var(--muted);font-size:14px;line-height:1.7}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.transfer .actions button{min-height:44px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;min-width:90px;max-width:320px}th{color:var(--text)}#status{white-space:pre-wrap;padding:12px 0;line-height:1.6}#status[data-error=true]{color:var(--danger)}#summary{font-size:18px;line-height:1.7}.pager{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}[hidden]{display:none!important}@media(max-width:600px){.transfer .fields{grid-template-columns:1fr}input[type=text],select{max-width:100%;box-sizing:border-box}}
+</style>
+</head>
+<body style="{{.PageAppearance}}" class="content-page">
+<div class="pageview settings-wide" id="page-settings"><div class="container">{{ template "settings-header.html" . }}<div class="main-container clearfix">{{ template "settings-sidebar.html" . }}<div class="setting-group-container">
+<div class="transfer">
+<h2 class="page-title">{{ T .Locale "nav_transfer" }}</h2>
+<p class="hint">{{ T .Locale "transfer.intro" }}</p>
+<section class="transfer-data">
+<h3>{{ T .Locale "transfer.choose_data" }}</h3>
+<div class="fields"><div class="field"><label for="collection">{{ T .Locale "transfer.collection" }}</label><select id="collection"><option value="bookmarks">{{ T .Locale "transfer.bookmarks_collection" }}</option><option value="apps">{{ T .Locale "transfer.apps_collection" }}</option></select></div></div>
+<p class="hint">{{ T .Locale "transfer.migration_hint" }}</p>
+</section>
+<section class="transfer-export">
+<h3>{{ T .Locale "transfer.export" }}</h3>
+<p class="hint">{{ T .Locale "transfer.export_hint" }}</p>
+<div class="actions"><button type="button" id="export-html">{{ T .Locale "transfer.export_html" }}</button><button type="button" id="export-yaml">{{ T .Locale "transfer.export_yaml" }}</button><button type="button" id="backup">{{ T .Locale "transfer.download_backup" }}</button></div>
+</section>
+<section class="transfer-import">
+<h3 id="import-title">{{ T .Locale "transfer.import_bookmarks" }}</h3>
+<form id="import-form">
+<div class="fields">
+<div class="field"><label for="file">{{ T .Locale "transfer.file" }}</label><input type="file" id="file" accept=".html,.htm,.yaml,.yml" required></div>
+<div class="field"><label for="format">{{ T .Locale "transfer.file_format" }}</label><select id="format"><option value="html">{{ T .Locale "transfer.browser_html" }}</option><option value="yaml">Flare YAML</option></select></div>
+<div class="field"><label for="strategy">{{ T .Locale "transfer.duplicates" }}</label><select id="strategy"><option value="skip">{{ T .Locale "transfer.skip_duplicates" }}</option><option value="update">{{ T .Locale "transfer.update_fields" }}</option><option value="keep">{{ T .Locale "transfer.keep_all" }}</option></select></div>
+<div class="field"><label for="folder" id="folder-label">{{ T .Locale "transfer.target_category" }}</label><input type="text" id="folder" value="{{ T .Locale "transfer.import_bookmarks" }}" maxlength="256"></div>
+</div>
+<div class="checks">
+<label><input type="checkbox" id="flatten">{{ T .Locale "transfer.flatten" }}</label>
+<label><input type="checkbox" id="stripRoot">{{ T .Locale "transfer.strip_root" }}</label>
+<label><input type="checkbox" id="allowOther">{{ T .Locale "transfer.allow_other" }}</label>
+<label><input type="checkbox" id="import-public">{{ T .Locale "privacy.import_public" }}</label>
+</div>
+<p class="hint">{{ T .Locale "privacy.import_default" }}</p>
+<p class="hint" id="import-hint">{{ T .Locale "transfer.import_hint" }}</p>
+<div class="actions"><button class="primary" id="preview-button" type="submit">{{ T .Locale "transfer.preview" }}</button></div>
+</form>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+<a id="verify-session" href="/settings/application" target="_blank" rel="noopener" hidden>{{ T .Locale "open_settings" }}</a>
+<section id="preview" hidden>
+<h3>{{ T .Locale "transfer.review" }}</h3><p id="summary"></p>
+<p class="hint">{{ T .Locale "transfer.preview_hint" }}</p>
+<div class="pager"><label>{{ T .Locale "transfer.filter" }} <select id="filter"><option value="all">{{ T .Locale "transfer.all" }}</option><option value="add">{{ T .Locale "transfer.add" }}</option><option value="update">{{ T .Locale "transfer.update" }}</option><option value="skip">{{ T .Locale "transfer.duplicate_skipped" }}</option><option value="invalid">{{ T .Locale "transfer.invalid" }}</option><option value="category">{{ T .Locale "transfer.category_row" }}</option></select></label><button id="prev" type="button">{{ T .Locale "transfer.previous" }}</button><span id="page"></span><button id="next" type="button">{{ T .Locale "transfer.next" }}</button></div>
+<div class="table-wrap"><table><thead><tr><th>{{ T .Locale "transfer.source_folder" }}</th><th>{{ T .Locale "transfer.target_folder" }}</th><th>{{ T .Locale "transfer.name" }}</th><th>URL</th><th>{{ T .Locale "transfer.result" }}</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions"><button class="primary" id="commit" type="button"></button><button id="report" type="button">{{ T .Locale "transfer.download_report" }}</button></div>
+</section>
+</div>
+</div></div></div></div>
+<script>
+'use strict';
+const format=(message,...args)=>message.replace(/\{(\d+)\}/g,(_,i)=>String(args[Number(i)]??''));
+const $=id=>document.getElementById(id);
+const labels={add:'{{ T .Locale "transfer.add" }}',update:'{{ T .Locale "transfer.update" }}',skip:'{{ T .Locale "transfer.skip" }}',invalid:'{{ T .Locale "transfer.invalid" }}',category:'{{ T .Locale "transfer.category_row" }}'};
+const collectionText={bookmarks:{title:'{{ T .Locale "transfer.import_bookmarks" }}',folder:'{{ T .Locale "transfer.target_category" }}',hint:'{{ T .Locale "transfer.import_hint" }}',folderDefault:'{{ T .Locale "transfer.import_bookmarks" }}'},apps:{title:'{{ T .Locale "transfer.import_apps" }}',folder:'{{ T .Locale "transfer.apps_target_category" }}',hint:'{{ T .Locale "transfer.apps_import_hint" }}',folderDefault:''}};
+const uncategorized='{{ T .Locale "transfer.uncategorized" }}';
+let token='',plan=null,page=0,busy=false;
+const inputs=['collection','file','format','strategy','folder','flatten','stripRoot','allowOther','import-public'];
+function status(text,error=false){$('status').textContent=text;$('status').dataset.error=String(error);if(!error)$('verify-session').hidden=true;}
+function responseError(body,fallback){const code=body.error?.code||body.code;const message=code==='REAUTH_REQUIRED'?'{{ T .Locale "privacy.verify_retry" }}':[typeof body.error==='string'?body.error:body.error?.message,body.message,code,fallback].find(value=>typeof value==='string'&&value);return Object.assign(Error(message),{code});}
+function showError(error,retry=false){const reauth=error.code==='REAUTH_REQUIRED';$('verify-session').hidden=!reauth;status(error.message+(retry&&!reauth?'{{ T .Locale "transfer.retry_hint" }}':''),true);}
+function invalidate(){token='';plan=null;$('preview').hidden=true;status('{{ T .Locale "transfer.options_changed" }}');}
+function setBusy(value){busy=value;for(const id of inputs)$(id).disabled=value;$('preview-button').disabled=value;$('commit').disabled=value||!token;}
+for(const id of inputs)$(id).addEventListener('change',()=>{if(id==='file'){const f=$('file').files[0];if(f)$('format').value=/\.ya?ml$/i.test(f.name)?'yaml':'html';}invalidate();});
+$('folder').addEventListener('input',invalidate);
+// The two collections share the form; the texts and the default target follow the selection.
+function applyCollection(){const text=collectionText[$('collection').value]||collectionText.bookmarks;$('import-title').textContent=text.title;$('folder-label').textContent=text.folder;$('import-hint').textContent=text.hint;const folder=$('folder');if(Object.values(collectionText).some(other=>other.folderDefault===folder.value))folder.value=text.folderDefault;}
+$('collection').addEventListener('change',applyCollection);
+{const wanted=new URLSearchParams(location.search).get('collection');if(wanted&&collectionText[wanted])$('collection').value=wanted;}
+applyCollection();
+async function csrfToken(){const response=await fetch('/settings/content/csrf',{cache:'no-store',redirect:'error'});if(!response.ok)throw Error('{{T .Locale "privacy.verify_retry"}}');return(await response.json()).csrfToken;}
+async function request(path,options){const res=await fetch('/settings/transfer/'+path,{...options,headers:{'X-Flare-Transfer':'1','X-CSRF-Token':await csrfToken(),...options.headers},redirect:'error'});const body=await res.json();if(!res.ok)throw responseError(body,'{{ T .Locale "transfer.operation_failed" }}');return body;}
+function showRows(){
+ const rows=plan.rows.filter(r=>$('filter').value==='all'||r.action===$('filter').value);
+ const pages=Math.max(1,Math.ceil(rows.length/50));page=Math.min(page,pages-1);
+ $('rows').replaceChildren();
+ for(const row of rows.slice(page*50,(page+1)*50)){
+  const tr=document.createElement('tr');
+  for(const value of [row.source||'—',row.target||uncategorized,row.name||'—',row.url||'—',labels[row.action]+(row.reason?'：'+row.reason:'')]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+  $('rows').append(tr);
+ }
+ $('page').textContent=format('{{ T .Locale "transfer.page" }}',page+1,pages,rows.length);$('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+}
+function showPlan(){page=0;$('preview').hidden=false;$('summary').textContent=format('{{ T .Locale "transfer.summary" }}',plan.added,plan.updated,plan.skipped,plan.invalid,plan.categories)+' · '+format('{{ T .Locale "privacy.new_public_count" }}',plan.public);$('commit').textContent=$('collection').value==='apps'?format('{{ T .Locale "transfer.confirm_apps" }}',plan.added+plan.updated,plan.categories):plan.categories?format('{{ T .Locale "transfer.confirm_with_categories" }}',plan.added+plan.updated,plan.categories):format('{{ T .Locale "transfer.confirm" }}',plan.added+plan.updated);showRows();}
+function changes(){return plan?plan.added+plan.updated+plan.categories:0;}
+$('filter').onchange=()=>{page=0;showRows();};$('prev').onclick=()=>{page--;showRows();};$('next').onclick=()=>{page++;showRows();};
+$('import-form').onsubmit=async event=>{
+ event.preventDefault();if(busy)return;
+ const file=$('file').files[0];if(!file){status('{{ T .Locale "transfer.choose_file" }}',true);return;}if(file.size>8*1024*1024){status('{{ T .Locale "transfer.file_too_large" }}',true);return;}
+ token='';$('preview').hidden=true;
+ const form=new FormData();if($('import-public').checked)form.append('public','1');form.append('file',file);for(const id of inputs.filter(id=>id!=='file'&&id!=='import-public'))form.append(id,$(id).type==='checkbox'?($(id).checked?'1':'0'):$(id).value);
+ setBusy(true);status('{{ T .Locale "transfer.preparing_preview" }}');
+ try{const result=await request('preview',{method:'POST',body:form});plan=result.plan;token=result.token;showPlan();status('{{ T .Locale "transfer.review_hint" }}');}catch(error){showError(error);}finally{setBusy(false);if(plan)$('commit').disabled=!token||changes()===0;}
+};
+$('commit').onclick=async()=>{
+ if(busy||!token)return;setBusy(true);status('{{ T .Locale "transfer.saving" }}');
+ try{const result=await request('commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});plan=result;token='';showPlan();status(format('{{ T .Locale "transfer.done" }}',plan.added,plan.updated));}catch(error){token='';showError(error,true);}finally{setBusy(false);}
+};
+function download(raw,name,type){const url=URL.createObjectURL(new Blob([raw],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function downloadServer(path){if(!confirm('{{ T .Locale "privacy.export_confirm" }}'))return;path+='&confirm=1';try{const res=await fetch('/settings/transfer/'+path,{redirect:'error'});if(!res.ok){const body=await res.json();throw responseError(body,'{{ T .Locale "transfer.download_failed" }}');}const blob=await res.blob();const match=(res.headers.get('Content-Disposition')||'').match(/filename="([^"]+)"/);download(blob,match?match[1]:'flare-bookmarks.yml',blob.type);status('');}catch(error){showError(error);}}
+$('export-html').onclick=()=>downloadServer('export?collection='+$('collection').value+'&format=html');
+$('export-yaml').onclick=()=>downloadServer('export?collection='+$('collection').value+'&format=yaml');
+$('backup').onclick=()=>downloadServer('backup?collection='+$('collection').value);
+$('report').onclick=()=>{if(plan)download(JSON.stringify(plan,null,2),'flare-import-result.json','application/json');};
+</script>
+</body>
+</html>

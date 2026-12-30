@@ -1,0 +1,300 @@
+#container-apps .apps-container {
+  width: 100%;
+}
+
+#container-apps .apps-container .app-container {
+  float: left;
+  width: 25%;
+}
+
+#container-apps .apps-container .app-item {
+  display: block;
+  padding: 2px 4px;
+  margin: 12px 0;
+  /* Two lines of text at the default size. The height grows with the font
+     scale, or a larger text would be cut off. It does not shrink with it:
+     the icon keeps its size and needs the room. */
+  height: calc(40px * max(1, var(--flare-font-scale)));
+  overflow: hidden;
+  position: relative;
+}
+
+#container-apps .apps-container .app-item:hover {
+  background-color: var(--flare-hover);
+  border-radius: var(--flare-radius);
+  transition: all .1s;
+}
+
+#container-apps .apps-container .app-icon {
+  width: 35px;
+  height: 35px;
+  position: absolute;
+  left: 5px;
+}
+
+#container-apps .apps-container .app-icon * {
+  width: 90%;
+  color: var(--flare-icon);
+}
+
+/* 非inline模式 */
+/* Bundled icons are SVG elements that reference an icon file; remote icons are
+   images. :where keeps both at the same specificity, so layout rules that
+   resize an image resize the SVG as well. */
+#container-apps .apps-container .app-icon img,
+#container-apps .apps-container .app-icon svg:where(.icon-ref) {
+  display: block;
+  width: 32px;
+  height: 32px;
+  color: var(--flare-icon);
+}
+
+/* Forced colors replace the page background, which can leave a theme color
+   without contrast. Draw bundled icons in the system text color. */
+@media (forced-colors: active) {
+  #container-apps .apps-container .app-icon svg,
+  #container-apps .apps-container .app-icon svg path {
+    fill: CanvasText !important;
+  }
+}
+
+.app-content-uppercase #container-apps .apps-container .app-text {
+  text-transform: uppercase;
+}
+
+#container-apps .apps-container .app-text {
+  margin-left: 35px;
+}
+
+#container-apps .apps-container .app-title {
+  font-size: 1em;
+  font-weight: 500;
+  margin-bottom: -4px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#container-apps .apps-container .app-desc {
+  color: var(--flare-muted);
+  font-weight: 400;
+  font-size: 0.8em;
+  opacity: 1;
+
+
+  margin-top: 4px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* Classic phone layout (the default): two equal columns of desktop-sized cards.
+   Cards keep the 40px height at the default text size and grow, instead of
+   clipping, when the device enlarges text; the grid keeps such rows aligned. */
+@media (max-width: 767px) {
+  #container-apps .apps-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #container-apps .apps-container .app-container { float: none; width: auto; min-width: 0; }
+  #container-apps .apps-container .app-item { height: auto; min-height: calc(40px * max(1, var(--flare-font-scale))); }
+}
+/* Opt-in single-column and compact layouts use taller cards and wrap long text. */
+@media (max-width: 768px) {
+  .mobile-bookmarks-single-column #container-apps .apps-container,
+  .mobile-bookmarks-compact #container-apps .apps-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mobile-bookmarks-single-column #container-apps .apps-container .app-container,
+  .mobile-bookmarks-compact #container-apps .apps-container .app-container { float: none; width: auto; min-width: 0; }
+  .mobile-bookmarks-single-column #container-apps .apps-container .app-item,
+  .mobile-bookmarks-compact #container-apps .apps-container .app-item { height: auto; min-height: 52px; padding: 8px 4px; margin: 4px 0; }
+  .mobile-bookmarks-single-column #container-apps .apps-container .app-title,
+  .mobile-bookmarks-compact #container-apps .apps-container .app-title,
+  .mobile-bookmarks-single-column #container-apps .apps-container .app-desc,
+  .mobile-bookmarks-compact #container-apps .apps-container .app-desc { white-space: normal; overflow-wrap: anywhere; margin-bottom: 0; }
+}
+@media (max-width: 359px) {
+  .mobile-bookmarks-single-column #container-apps .apps-container,
+  .mobile-bookmarks-compact #container-apps .apps-container { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Rem-based sizes respect device font preferences without scaling settings/editor UI.
+   These sizes are the choice of the administrator for readability. A theme
+   can enlarge them with its font scale, and cannot make them smaller. */
+.navigation-text-larger #container-apps .app-title,
+.navigation-text-larger #container-bookmarks .bookmark { font-size: calc(1.125rem * max(1, var(--flare-font-scale))); }
+.navigation-text-large #container-apps .app-title,
+.navigation-text-large #container-bookmarks .bookmark { font-size: calc(1.25rem * max(1, var(--flare-font-scale))); }
+.navigation-text-larger #container-apps .app-desc { font-size: calc(.95rem * max(1, var(--flare-font-scale))); }
+.navigation-text-large #container-apps .app-desc { font-size: calc(1rem * max(1, var(--flare-font-scale))); }
+.navigation-text-larger #container-apps .app-item,
+.navigation-text-large #container-apps .app-item { height: auto; min-height: calc(52px * max(1, var(--flare-font-scale))); }
+.navigation-text-larger #container-apps .app-title,
+.navigation-text-large #container-apps .app-title,
+.navigation-text-larger #container-apps .app-desc,
+.navigation-text-large #container-apps .app-desc { white-space: normal; overflow-wrap: anywhere; }
+.hide-app-descriptions #container-apps .app-desc { display: none; }
+
+/* ===== Application categories =====
+   Every color, corner and size comes from the style tokens, the same ones the
+   bookmark groups and category links use, so a theme that sets the tokens
+   styles these parts as well. */
+#container-apps .apps-container > .app-categories { width: 100%; min-width: 0; float: none; clear: both; grid-column: 1 / -1; }
+#container-apps .app-group { display: block; flex: 0 0 100%; min-width: 0; }
+#container-apps .app-group + .app-group { margin-top: 8px; }
+/* The title of a group looks like the title of a bookmark group. */
+#container-apps .app-group-title {
+  display: flex; align-items: center; gap: 8px;
+  margin: 12px 0 0; padding: 0;
+  color: var(--flare-muted);
+  font-size: calc(16px * var(--flare-font-scale)); font-weight: 400; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-content-uppercase #container-apps .app-group-name { text-transform: uppercase; }
+#container-apps .app-group-count {
+  display: inline-block; min-width: 1.75em; padding: 0 6px;
+  border: 1px solid currentColor; border-radius: 999px;
+  font-size: calc(12px * var(--flare-font-scale)); line-height: 1.6; text-align: center;
+  opacity: .7;
+}
+#container-apps summary.app-group-title { min-height: 44px; cursor: pointer; list-style: none; border-radius: var(--flare-radius); }
+#container-apps summary.app-group-title::-webkit-details-marker { display: none; }
+#container-apps summary.app-group-title::before {
+  content: ""; flex: 0 0 auto; width: .4em; height: .4em; margin: 0 .2em 0 .1em;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg);
+  transition: transform .15s ease;
+}
+#container-apps details[open] > summary.app-group-title::before { transform: rotate(45deg); }
+#container-apps summary.app-group-title:hover { color: var(--flare-accent); }
+
+/* Entries of a group use the columns of the list. */
+#container-apps .app-group-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#container-apps .app-group-items .app-container { float: none; width: auto; min-width: 0; }
+@media (min-width: 769px) {
+  body[class*="desktop-columns-"] #container-apps .app-group-items { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--desktop-column-width)), 1fr)); gap: 0 16px; }
+}
+@media (max-width: 767px) {
+  #container-apps .app-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+}
+@media (max-width: 359px) {
+  :is(.mobile-bookmarks-single-column, .mobile-bookmarks-compact) #container-apps .app-group-items { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Category tabs: the same size, border, corners and current state as the
+   bookmark category links. Each tab is a radio button followed by its label;
+   no script is needed. */
+#container-apps .app-categories-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
+#container-apps .app-tab-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+#container-apps .app-tab-radio + label {
+  display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px;
+  min-height: 44px; padding: 10px 14px; cursor: pointer;
+  color: var(--flare-primary);
+  border: 1px solid var(--flare-border); border-radius: calc(var(--flare-radius) * 1.5);
+  font-size: calc(14px * var(--flare-font-scale));
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+#container-apps .app-tab-radio + label:hover { background-color: var(--flare-hover); }
+#container-apps .app-tab-radio:checked + label { background-color: var(--flare-accent); color: var(--flare-inverse); }
+#container-apps .app-tab-radio:focus-visible + label,
+#container-apps summary.app-group-title:focus-visible { outline: 2px solid var(--flare-focus); outline-offset: 2px; }
+#container-apps .app-categories-tabs > .app-tab-radio:not(:first-of-type):checked ~ .app-group .app-group-title { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(2):checked ~ .app-group:not(:nth-of-type(1)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(3):checked ~ .app-group:not(:nth-of-type(2)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(4):checked ~ .app-group:not(:nth-of-type(3)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(5):checked ~ .app-group:not(:nth-of-type(4)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(6):checked ~ .app-group:not(:nth-of-type(5)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(7):checked ~ .app-group:not(:nth-of-type(6)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(8):checked ~ .app-group:not(:nth-of-type(7)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(9):checked ~ .app-group:not(:nth-of-type(8)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(10):checked ~ .app-group:not(:nth-of-type(9)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(11):checked ~ .app-group:not(:nth-of-type(10)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(12):checked ~ .app-group:not(:nth-of-type(11)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(13):checked ~ .app-group:not(:nth-of-type(12)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(14):checked ~ .app-group:not(:nth-of-type(13)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(15):checked ~ .app-group:not(:nth-of-type(14)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(16):checked ~ .app-group:not(:nth-of-type(15)) { display: none; }
+#container-apps .app-categories-tabs > .app-tab-radio:nth-of-type(17):checked ~ .app-group:not(:nth-of-type(16)) { display: none; }
+
+/* ===== Hover preview =====
+   The application under the pointer is lifted above its neighbours and shows
+   its whole name and description, on the background and hover color of the
+   theme. Its place keeps its size, so nothing moves. Touch screens, hidden
+   descriptions and the larger text sizes (whose entries already wrap) keep
+   the list as it is. */
+@keyframes flare-app-lift { from { opacity: .75; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-container {
+    position: relative;
+    /* The place keeps its size while the entry is lifted out of the flow. */
+    min-height: calc(40px * max(1, var(--flare-font-scale)) + 24px);
+  }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-container:hover { z-index: 30; }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-item:hover {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: auto; min-height: calc(40px * max(1, var(--flare-font-scale)));
+    overflow: visible;
+    padding-bottom: 8px;
+    border-radius: calc(var(--flare-radius) * 2);
+    background-color: var(--flare-background);
+    /* Half of the hover color of the theme: the card stands out without
+       dimming the description. */
+    background-image: linear-gradient(color-mix(in srgb, var(--flare-hover) 50%, transparent), color-mix(in srgb, var(--flare-hover) 50%, transparent));
+    box-shadow: 0 0 0 1px var(--flare-border), 0 10px 28px -6px rgba(0, 0, 0, .45);
+  }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-item:hover :is(.app-title, .app-desc) { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-item:hover .app-desc { line-height: 1.6; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) and (max-width: 1024px) {
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large, .mobile-bookmarks-compact) #container-apps .app-container {
+    position: relative;
+    /* The place keeps its size while the entry is lifted out of the flow. */
+    min-height: calc(40px * max(1, var(--flare-font-scale)) + 24px);
+  }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large, .mobile-bookmarks-compact) #container-apps .app-container:hover { z-index: 30; }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large, .mobile-bookmarks-compact) #container-apps .app-item:hover {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: auto; min-height: calc(40px * max(1, var(--flare-font-scale)));
+    overflow: visible;
+    padding-bottom: 8px;
+    border-radius: calc(var(--flare-radius) * 2);
+    background-color: var(--flare-background);
+    /* Half of the hover color of the theme: the card stands out without
+       dimming the description. */
+    background-image: linear-gradient(color-mix(in srgb, var(--flare-hover) 50%, transparent), color-mix(in srgb, var(--flare-hover) 50%, transparent));
+    box-shadow: 0 0 0 1px var(--flare-border), 0 10px 28px -6px rgba(0, 0, 0, .45);
+  }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large, .mobile-bookmarks-compact) #container-apps .app-item:hover :is(.app-title, .app-desc) { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large, .mobile-bookmarks-compact) #container-apps .app-item:hover .app-desc { line-height: 1.6; }
+}
+/* The lift is animated only for those who have not asked for less motion. */
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  body:not(.app-hover-preview-off, .hide-app-descriptions, .navigation-text-larger, .navigation-text-large) #container-apps .app-item:hover { animation: flare-app-lift .16s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #container-apps .app-tab-radio + label, #container-apps summary.app-group-title::before { transition: none; }
+}
+
+/* Remote icons: an image address of an entry or a favicon service. The image
+   keeps its proportions. The pseudo-elements of an image exist only while it
+   cannot be shown, so an address that fails draws a neutral tile with a link
+   mark in the icon color instead of the broken-image mark of the browser. */
+img.flare-remote-icon {
+  object-fit: contain;
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--flare-radius, 4px) * .75);
+}
+img.flare-remote-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--flare-icon, currentColor) 16%, var(--flare-background, #fff));
+}
+img.flare-remote-icon::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  background: var(--flare-icon, currentColor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4a14 14 0 0 1 1.9 4h-3.8A14 14 0 0 1 12 4ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h2.9a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16ZM8 8H5.1a8 8 0 0 1 4.3-3.6A15.7 15.7 0 0 0 8 8Zm4 12a14 14 0 0 1-1.9-4h3.8A14 14 0 0 1 12 20Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.6a15.7 15.7 0 0 0 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6Zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4a14 14 0 0 1 1.9 4h-3.8A14 14 0 0 1 12 4ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h2.9a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16ZM8 8H5.1a8 8 0 0 1 4.3-3.6A15.7 15.7 0 0 0 8 8Zm4 12a14 14 0 0 1-1.9-4h3.8A14 14 0 0 1 12 20Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.6a15.7 15.7 0 0 0 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6Zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}

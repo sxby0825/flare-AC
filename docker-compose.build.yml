@@ -1,0 +1,8 @@
+# 从源码本地构建：docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  flare:
+    image: flare-appcat:local
+    build:
+      context: .
+      args:
+        GOPROXY: ${GOPROXY:-https://goproxy.cn,direct}

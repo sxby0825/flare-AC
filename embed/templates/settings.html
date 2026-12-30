@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="{{ HTMLLang .Locale }}">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- Keep native POST origins non-opaque even if a proxy adds no-referrer. -->
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{{ ThemeFaviconURL }}">
+  <title>{{.OptionTitle}} - {{ T .Locale "app_settings" }}</title>
+  {{ if .DebugMode }}
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/settings/sidebar.css">
+  <link rel="stylesheet" href="/assets/css/settings/layout.css">
+  <link rel="stylesheet" href="/assets/css/settings/theme.css">
+  {{ else }}
+  <style type="text/css">{{.PageInlineStyle}}</style>
+  {{ end }}{{ if .PageThemeRules }}<style type="text/css">{{.PageThemeRules}}</style>{{ end }}
+</head>
+<body style="{{.PageAppearance}}" >
+  <div class="pageview" id="page-settings">
+    <div class="container">
+      {{ template "settings-header.html" . }}
+      <div class="main-container clearfix">
+        {{ template "settings-sidebar.html" . }}
+
+        {{ if eq .PageName "Theme" }}
+          {{ template "settings-theme.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "ThemeLibrary" }}
+          {{ template "settings-themelibrary.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "ThemeAccess" }}
+          {{ template "settings-themeaccess.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Weather" }}
+          {{ template "settings-weather.html" . }}
+        {{ end }}
+        
+        {{ if eq .PageName "Search" }}
+          {{ template "settings-search.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Modules" }}
+        {{ template "settings-modules.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Clock" }}
+        {{ template "settings-clock.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Links" }}
+        {{ template "settings-links.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Layout" }}
+        {{ template "settings-layout.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Site" }}
+        {{ template "settings-site.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "Others" }}
+        {{ template "settings-others.html" . }}
+        {{ end }}
+
+        {{ if eq .PageName "About" }}
+        {{ template "settings-about.html" . }}
+        {{ end }}
+      </div>
+
+      <div class="footer-container">
+        {{.OptionFooter}}
+      </div>
+
+    </div>
+  </div>
+  {{ if ne .PageName "Clock" }}<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')history.back();});</script>{{ end }}
+</body>
+</html>

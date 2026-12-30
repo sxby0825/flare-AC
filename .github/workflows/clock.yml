@@ -1,0 +1,219 @@
+name: Clock acceptance
+
+on:
+  pull_request:
+    branches: [main, feat/editor-state, feat/editor-list, 'feat/search-*']
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  clock:
+    name: Clock unit and browser acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-go
+        with:
+          profile: browser
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tests/clock/package-lock.json
+      - name: Build production assets and binary
+        run: |
+          go run build/build.go
+          CGO_ENABLED=0 go build -o "$RUNNER_TEMP/flare-clock" .
+      - name: Install browser test dependencies
+        working-directory: tests/clock
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps --only-shell chromium
+      - name: Adaptive phone and tablet bookmark columns
+        run: node tests/mobile/bookmark-columns.browser.cjs
+      - name: Native settings form save and proxy referrer policy
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/settings/save.browser.cjs
+      - name: Settings menu browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/settings/menu.browser.cjs
+      - name: Compact mobile layout acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mobile/layout.browser.cjs
+      - name: Category navigation and layout combinations
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mobile/category-navigation.browser.cjs
+      - name: Bookmark sections acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mobile/bookmark-sections.browser.cjs
+      - name: Homepage readability acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mobile/readability.browser.cjs
+      - name: Desktop column layout and editor scale measurements
+        run: |
+          node tests/mobile/desktop-columns.browser.cjs
+          node tests/editor/scale.browser.cjs
+      - name: Clock logic and lifecycle regressions
+        run: node --test tests/clock/clock.test.cjs
+      - name: Editor state regressions
+        run: node --test tests/editor/state.test.cjs
+      - name: Mobile editor focus and save recovery regressions
+        run: node --test tests/editor/mobile-ui.test.cjs
+      - name: Production HTTP and browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/clock/browser.cjs
+      - name: Mobile layout and touch editor acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mobile/browser.cjs
+      - name: Navigation list, form and batch acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+          EDITOR_SCREENSHOT_DIR: ${{ runner.temp }}/flare-editor-screenshots
+        run: node tests/editor/browser.cjs
+      - name: Editor list rows, tabs and tools
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/editor/list.browser.cjs
+      - name: Editor dialogs in the frame of the settings
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/editor/dialogs.browser.cjs
+      - name: Authenticated editor and import privacy controls
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/security-browser/editor-transfer.cjs
+      - name: Editor write-source errors and proxy recovery
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/editor/write-source.browser.cjs
+      - name: Hybrid search browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+          NODE_PATH: ${{ github.workspace }}/tests/clock/node_modules
+        run: node tests/search/hybrid.cjs
+      - name: Private homepage native search and authenticated suggestions
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+          FLARE_SEARCH_PRIVATE_TEST: "1"
+          NODE_PATH: ${{ github.workspace }}/tests/clock/node_modules
+        run: node tests/search/hybrid.cjs
+      - name: Weather location picker browser acceptance
+        env:
+          FLARE_WEATHER_BROWSER: "1"
+        run: go test ./internal/settings/weather -run '^TestWeatherBrowser$' -count=1 -v
+      - name: Upload editor view screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor-view-screenshots
+          path: ${{ runner.temp }}/flare-editor-screenshots
+          if-no-files-found: ignore
+      - name: Legacy bookmark compatibility
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/editor/legacy.browser.cjs
+      - name: Icon picker browser acceptance
+        run: node tests/editor/icon-picker.browser.cjs
+      - name: MDI cheat sheet clipboard acceptance
+        run: node tests/mdi/cheat-sheet.browser.cjs
+      - name: Bundled icon browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/mdi/icons.browser.cjs
+      - name: Style token browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/tokens.browser.cjs
+      - name: Theme font scale browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/font-scale.browser.cjs
+      - name: Theme file browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/files.browser.cjs
+      - name: Theme light and dark browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/modes.browser.cjs
+      - name: Theme layout browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/layout.browser.cjs
+      - name: Theme preview browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/preview.browser.cjs
+      - name: Theme import and export browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/import-export.browser.cjs
+      - name: Theme directory browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/directories.browser.cjs
+      - name: Theme stylesheet browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/stylesheet.browser.cjs
+      - name: Theme assets browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/assets.browser.cjs
+      - name: Theme background browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/background.browser.cjs
+      - name: Theme options browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/options.browser.cjs
+      - name: Theme inheritance browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/extends.browser.cjs
+      - name: Theme archives browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/archives.browser.cjs
+      - name: Theme templates browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/templates.browser.cjs
+      - name: Theme choices browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/choices.browser.cjs
+      - name: Theme safe mode browser acceptance
+        env:
+          FLARE_BINARY: ${{ runner.temp }}/flare-clock
+        run: node tests/theme/safe-mode.browser.cjs
+      - name: Minimal scratch-container timezone acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          context="$RUNNER_TEMP/flare-clock-image"
+          mkdir -p "$context"
+          cp "$RUNNER_TEMP/flare-clock" "$context/flare"
+          cp tests/clock/container.yml "$context/config.yml"
+          docker build -f tests/clock/Dockerfile -t flare-clock-test "$context"
+          docker run --detach --name flare-clock-test -p 127.0.0.1::5005 flare-clock-test
+          trap 'docker logs flare-clock-test; docker rm --force flare-clock-test' EXIT
+          port="$(docker port flare-clock-test 5005/tcp | sed 's/.*://')"
+          FLARE_CONTAINER_URL="http://127.0.0.1:$port" python3 tests/clock/container-smoke.py

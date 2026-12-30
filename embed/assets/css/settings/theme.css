@@ -1,0 +1,208 @@
+.theme-groups .theme {
+  display: inline-block;
+  width: 30%;
+}
+
+.theme-groups .theme .theme-container {
+  width: 120px;
+  border: 1px solid silver;
+  position: relative;
+}
+
+.theme-groups .theme .theme-color {
+  width: 33.33%;
+  height: 40px;
+}
+
+.theme-groups .theme .theme-title {
+  text-transform: capitalize;
+  margin: 8px 0;
+  color: var(--flare-primary);
+  cursor: default;
+}
+
+.theme-groups .theme .theme-card-link {
+  display: inline-block;
+  margin: -4px 0 10px;
+  font-size: 12px;
+  color: var(--flare-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.8;
+}
+
+.theme-groups .theme .theme-choose {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.theme-blackboard .theme-color.color-background {
+  background-color: rgb(26, 26, 26);
+}
+
+.theme-blackboard .theme-color.color-primary {
+  background-color: rgb(255, 253, 234);
+}
+
+.theme-blackboard .theme-color.color-accent {
+  background-color: rgb(92, 92, 92);
+}
+
+
+@media (max-width: 768px) {
+  
+  .theme-groups .theme {
+    display: inline-block;
+    width: 100px;
+    margin-right: 1.5%;
+  }
+  .theme-groups .theme .theme-container {
+    width: 92px;
+  }
+  .theme-groups .theme .theme-color {
+    width: 30px;
+    height: 30px;
+  }
+  
+}
+
+@media (max-width: 375px) {
+  .theme-groups .theme {
+    display: inline-block;
+    width: 47%;
+    margin-right: 1.5%;
+  }
+  .theme-groups .theme .theme-container {
+    width: 92px;
+  }
+  .theme-groups .theme .theme-color {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.theme-custom-form,
+.theme-mode-form,
+.theme-import-form,
+.theme-files-title {
+  margin-top: 28px;
+}
+
+/* The two links of a card stand next to each other. */
+.theme-groups .theme .theme-card-link + .theme-card-link {
+  margin-left: 10px;
+}
+
+.theme-import-form input[type="file"] {
+  max-width: 100%;
+  color: var(--flare-primary);
+  font: inherit;
+}
+
+.theme-import-form .theme-import-replace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.theme-import-form .theme-import-replace input {
+  margin: 0;
+}
+
+.setting-group-container .theme-help {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+  opacity: 0.8;
+}
+
+/* Theme files: cards for the files in use, and one line for each file that
+   needs attention. Titles and the lines hold text from the files, so they
+   wrap anywhere instead of widening the page. */
+.theme-groups-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.theme-groups-files .theme .theme-title {
+  text-transform: none;
+  padding-right: 12px;
+  overflow-wrap: anywhere;
+}
+
+.theme-groups-files .theme .theme-about {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: -4px 0 8px;
+  padding-right: 12px;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.theme-file-lines {
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+
+.theme-file-lines li {
+  color: var(--flare-primary);
+  padding: 6px 0;
+  border-top: 1px solid color-mix(in srgb, var(--flare-primary) 12%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.theme-file-lines code {
+  font-size: 12px;
+  padding: 1px 5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: var(--flare-radius);
+  background: color-mix(in srgb, var(--flare-primary) 10%, var(--flare-background));
+  color: var(--flare-primary);
+}
+
+.setting-group-container .theme-notice,
+.setting-group-container .settings-notice {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: calc(var(--flare-radius) * 2);
+  background: color-mix(in srgb, var(--flare-primary) 6%, var(--flare-background));
+  overflow-wrap: anywhere;
+}
+
+.theme-custom-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.theme-custom-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.theme-custom-field input[type="color"] {
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid silver;
+  border-radius: var(--flare-radius);
+  background: none;
+  cursor: pointer;
+}
