@@ -1,13 +1,13 @@
 module github.com/soulteary/flare
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/caarlos0/env/v6 v6.10.1
 	github.com/fatih/color v1.19.0
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/gorilla/sessions v1.4.0
-	github.com/soulteary/cli-kit v1.9.4
+	github.com/soulteary/cli-kit v1.9.5
 	github.com/soulteary/funny-china-weather v0.4.0
 	github.com/soulteary/i18n-kit/v4 v4.0.7
 	github.com/soulteary/memfs-kit v1.1.2
